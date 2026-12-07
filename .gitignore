@@ -37,3 +37,5 @@ out/
 .vscode/
 .DS_Store
 /src/main/resources/firebase-admin-sdk.json
+/config/onsikku-admin-local.properties
+/config/onsikku-admin-local.credentials

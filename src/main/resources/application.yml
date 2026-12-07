@@ -62,6 +62,19 @@ fcm:
 apple:
   bundle-id: com.onsikku.app 
 
+onsikku:
+  admin:
+    username: ${ONSIKKU_ADMIN_USERNAME:admin}
+    password-hash: ${ONSIKKU_ADMIN_PASSWORD_HASH:}
+
+server:
+  tomcat:
+    use-relative-redirects: true
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+
 app:
   safety:
     allow-destructive-ddl: false  # 수정 금지

@@ -53,17 +53,21 @@ jobs:
 
       - name: 서버에 .env 생성 및 실행 후 Health Check
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          ONSIKKU_ADMIN_PASSWORD_HASH: ${{ secrets.ONSIKKU_ADMIN_PASSWORD_HASH }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           port: ${{ secrets.SERVER_PORT }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_KEY }}
+          envs: ONSIKKU_ADMIN_PASSWORD_HASH
           script: |
             set -e
             mkdir -p ~/app
             cd ~/app
 
             # .env 파일 생성 (Secrets를 안전하게 서버로 전달)
+            umask 077
             cat > .env << EOF
 
             # DB 설정
@@ -89,6 +93,7 @@ jobs:
             # Compose용
             DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
             EOF
+            printf "ONSIKKU_ADMIN_PASSWORD_HASH='%s'\n" "${ONSIKKU_ADMIN_PASSWORD_HASH:-}" >> .env
 
             chmod 600 .env
             # 비공개 Docker Hub 이미지도 pull할 수 있도록 운영 서버에서 로그인

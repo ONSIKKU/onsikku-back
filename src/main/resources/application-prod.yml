@@ -6,3 +6,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate  # 수정 금지
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true

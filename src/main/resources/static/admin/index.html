@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>운영 현황 | 온식구 운영 콘솔</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body data-screen="dashboard">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="wordmark" href="/admin">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">온식구 <small>운영 콘솔</small></span>
+      </a>
+      <nav class="side-nav" aria-label="관리 메뉴">
+        <a href="#overview" data-view="overview" aria-current="page"><span class="icon icon-grid" aria-hidden="true"></span>운영 현황</a>
+        <a href="#members" data-view="members"><span class="icon icon-member" aria-hidden="true"></span>회원 관리</a>
+        <a href="#families" data-view="families"><span class="icon icon-family" aria-hidden="true"></span>가족 관리</a>
+        <a href="#questions" data-view="questions"><span class="icon icon-question" aria-hidden="true">?</span>질문 관리</a>
+        <a href="#reports" data-view="reports"><span class="icon icon-flag" aria-hidden="true"></span>신고 내역</a>
+      </nav>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <span class="crumb" id="crumb">운영 현황</span>
+        <div class="account">
+          <span class="account-icon icon icon-member" aria-hidden="true"></span>
+          <span id="admin-username" class="account-name">관리자</span>
+          <form method="post" action="/admin/logout">
+            <input type="hidden" id="logout-csrf" name="_csrf">
+            <button type="submit" id="logout-button" class="button button-subtle" disabled>로그아웃</button>
+          </form>
+        </div>
+      </header>
+      <main class="main" id="main" tabindex="-1">
+        <div class="heading-row">
+          <div>
+            <h1 id="page-title">운영 현황</h1>
+            <p class="page-description" id="page-description">서비스 이용 현황과 최근 접수된 신고를 확인하세요.</p>
+          </div>
+          <button type="button" id="refresh-button" class="button button-outline" disabled>새로고침</button>
+        </div>
+        <noscript><p class="notice notice-error">관리자 화면을 사용하려면 브라우저에서 JavaScript를 활성화하세요.</p></noscript>
+        <p class="sr-only" id="announcer" role="status"></p>
+        <div id="page-view" aria-busy="true"></div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

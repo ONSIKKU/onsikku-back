@@ -1,13 +1,12 @@
 package com.onsikku.onsikku_back.global.config;
 
 
-import com.onsikku.onsikku_back.global.auth.service.CustomUserDetailsService;
 import com.onsikku.onsikku_back.global.jwt.JwtAuthenticationFilter;
-import com.onsikku.onsikku_back.global.jwt.JwtProvider;
-import com.onsikku.onsikku_back.global.redis.RedisService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,6 +40,7 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Order(2)
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable) // REST API 이므로 CSRF 비활성화
@@ -59,6 +59,22 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    // These filters belong to the app API chain, so the servlet container must not apply them to admin requests.
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration() {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(jwtAuthenticationFilter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<CorsFilter> corsFilterRegistration() {
+        FilterRegistrationBean<CorsFilter> registration = new FilterRegistrationBean<>(corsFilter());
+        registration.setEnabled(false);
+        return registration;
+    }
+
     @Bean
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

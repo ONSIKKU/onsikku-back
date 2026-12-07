@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>관리자 로그인 | 온식구 운영 콘솔</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body data-screen="login">
+  <main class="login-layout">
+    <section class="login-brand" aria-label="온식구 운영 콘솔">
+      <div class="wordmark">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">온식구 <small>운영 콘솔</small></span>
+      </div>
+      <div class="login-illustration" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </div>
+    </section>
+    <section class="login-main" aria-labelledby="login-title">
+      <div class="login-content">
+        <h1 id="login-title">관리자 로그인</h1>
+        <p class="page-description">운영 콘솔에 접속하려면 관리자 계정으로 로그인하세요.</p>
+        <form class="login-form" method="post" action="/admin/login">
+          <div class="form-field">
+            <label for="username">아이디</label>
+            <input class="input" id="username" name="username" type="text" autocomplete="username" required>
+          </div>
+          <div class="form-field">
+            <label for="password">비밀번호</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <input type="hidden" id="login-csrf" name="_csrf">
+          <p id="login-message" class="notice" role="status" hidden></p>
+          <button class="button button-primary" id="login-submit" type="submit" disabled>로그인</button>
+          <button class="button button-outline" id="login-retry" type="button" hidden>다시 연결</button>
+        </form>
+        <noscript><p class="notice notice-error">로그인하려면 브라우저에서 JavaScript를 활성화하세요.</p></noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
