@@ -39,18 +39,20 @@ const views = {
   },
   families: {
     title: "가족 관리",
-    description: "가족 그룹의 상태와 활동 회원 수를 확인하세요.",
+    description: "가족 그룹의 상태, 활동 회원 수, 답변 활동을 확인하세요.",
     metric: "전체 가족",
     icon: "family",
     search: "가족 이름",
-    columns: ["가족 이름", "활동 회원", "상태", "생성일"],
+    columns: ["가족 이름", "활동 회원", "답변 건수", "마지막 답변일", "상태", "생성일"],
     cells: (row) => [
       element("strong", null, present(row.name)),
       Number.isFinite(row.memberCount) ? countFormat.format(row.memberCount) + "명" : "—",
+      Number.isFinite(row.answerCount) ? countFormat.format(row.answerCount) + "건" : "—",
+      dateCell(row.lastAnsweredAt),
       accountStatus(row.status),
       dateCell(row.createdAt)
     ],
-    cellClasses: ["cell-main", "", "", "cell-time"]
+    cellClasses: ["cell-main", "", "cell-number", "cell-time", "", "cell-time"]
   },
   questions: {
     title: "질문 관리",
@@ -344,18 +346,21 @@ function initializeDashboard() {
   function renderOverview() {
     const metrics = element("div", "metrics");
     const amounts = {};
-    ["members", "families", "questions", "reports"].forEach((key) => {
-      const config = views[key];
-      const link = element("a", "metric-card");
-      link.href = "#" + key;
-      link.dataset.metric = key;
+    const cards = ["members", "families", "questions", "reports"].map((key) => ({
+      key, label: views[key].metric, icon: views[key].icon, href: "#" + key
+    }));
+    cards.push({ key: "soloFamiliesAnsweredLast7Days", label: "최근 7일 답변한 1인 가족", icon: "family" });
+    cards.forEach(({ key, label, icon: iconName, href }) => {
+      const card = element(href ? "a" : "div", "metric-card");
+      if (href) card.href = href;
+      card.dataset.metric = key;
       const icon = element("span", "metric-icon");
-      const iconContent = element("span", "icon icon-" + config.icon, config.icon === "question" ? "?" : undefined);
+      const iconContent = element("span", "icon icon-" + iconName, iconName === "question" ? "?" : undefined);
       icon.setAttribute("aria-hidden", "true");
       icon.append(iconContent);
       amounts[key] = element("span", "metric-amount", "—");
-      link.append(icon, element("span", "metric-label", config.metric), amounts[key]);
-      metrics.append(link);
+      card.append(icon, element("span", "metric-label", label), amounts[key]);
+      metrics.append(card);
     });
     const allReports = element("a", "button button-subtle", "전체 보기");
     allReports.href = "#reports";

@@ -10,13 +10,34 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
 public class AdminReadRepository {
     private final EntityManager entityManager;
+
+    public long countSoloFamiliesAnsweredBetween(LocalDateTime from, LocalDateTime to) {
+        return entityManager.createQuery("""
+                select count(distinct f.id)
+                from Answer a join a.family f join a.member m
+                where a.createdAt between :start and :end
+                    and f.withdrawnAt is null and m.withdrawnAt is null and m.family = f
+                    and not exists (
+                        select 1 from Member other
+                        where other.family = f and other.withdrawnAt is null and other.id <> m.id
+                    )
+                """, Long.class)
+                .setParameter("start", from)
+                .setParameter("end", to)
+                .getSingleResult();
+    }
 
     public Page<MemberItem> findMembers(String query, Pageable pageable) {
         String filter = """
@@ -45,8 +66,32 @@ public class AdminReadRepository {
                 group by f.id, f.familyName, f.withdrawnAt, f.createdAt
                 order by f.createdAt desc nulls last, f.id desc
                 """;
-        return search(select + filter + groupAndSort,
-                "select count(f.id) from Family f " + filter, FamilyItem.class, query, pageable);
+        Page<FamilyRow> families = search(select + filter + groupAndSort,
+                "select count(f.id) from Family f " + filter, FamilyRow.class, query, pageable);
+        Map<UUID, FamilyAnswerStats> statsByFamily = findFamilyAnswerStats(families);
+
+        return families.map(family -> {
+            FamilyAnswerStats stats = statsByFamily.get(family.id());
+            return new FamilyItem(family.id(), family.name(), family.memberCount(), family.status(), family.createdAt(),
+                    stats == null ? 0L : stats.answerCount(), stats == null ? null : stats.lastAnsweredAt());
+        });
+    }
+
+    private Map<UUID, FamilyAnswerStats> findFamilyAnswerStats(Page<FamilyRow> families) {
+        if (families.isEmpty()) {
+            return Map.of();
+        }
+
+        List<UUID> familyIds = families.stream().map(FamilyRow::id).toList();
+        return entityManager.createQuery("""
+                select a.family.id, count(a.id), max(a.createdAt)
+                from Answer a
+                where a.family.id in :familyIds
+                group by a.family.id
+                """, FamilyAnswerStats.class)
+                .setParameter("familyIds", familyIds)
+                .getResultList().stream()
+                .collect(Collectors.toMap(FamilyAnswerStats::familyId, Function.identity()));
     }
 
     public Page<QuestionItem> findQuestions(String query, Pageable pageable) {
@@ -70,5 +115,11 @@ public class AdminReadRepository {
         return PageableExecutionUtils.getPage(rows, pageable, () -> entityManager.createQuery(count, Long.class)
                 .setParameter("query", term)
                 .getSingleResult());
+    }
+
+    private record FamilyRow(UUID id, String name, Long memberCount, String status, LocalDateTime createdAt) {
+    }
+
+    private record FamilyAnswerStats(UUID familyId, Long answerCount, LocalDateTime lastAnsweredAt) {
     }
 }

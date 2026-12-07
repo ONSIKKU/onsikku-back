@@ -13,7 +13,8 @@ public final class AdminDataResponse {
     private AdminDataResponse() {
     }
 
-    public record Overview(long members, long families, long questions, long reports) {
+    public record Overview(long members, long families, long questions, long reports,
+                           long soloFamiliesAnsweredLast7Days) {
     }
 
     public record Results<T>(List<T> items, int page, int totalPages, long totalElements) {
@@ -27,7 +28,8 @@ public final class AdminDataResponse {
                              String familyName, LocalDateTime createdAt) {
     }
 
-    public record FamilyItem(UUID id, String name, Long memberCount, String status, LocalDateTime createdAt) {
+    public record FamilyItem(UUID id, String name, Long memberCount, String status, LocalDateTime createdAt,
+                             Long answerCount, LocalDateTime lastAnsweredAt) {
     }
 
     public record QuestionItem(String id, String content, String category, Boolean active, LocalDateTime createdAt) {

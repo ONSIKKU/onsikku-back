@@ -286,7 +286,7 @@ h2 { font-size: 1.125rem; font-weight: 750; letter-spacing: -.025em; }
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 25px;
 }
@@ -303,7 +303,7 @@ h2 { font-size: 1.125rem; font-weight: 750; letter-spacing: -.025em; }
   text-decoration: none;
 }
 
-.metric-card:hover { border-color: #8dae96; box-shadow: 0 2px 7px #1428200c; }
+.metric-card[href]:hover { border-color: #8dae96; box-shadow: 0 2px 7px #1428200c; }
 .metric-card[data-metric="reports"] .metric-icon { color: #77461c; background: #fff0d9; }
 .metric-icon {
   display: grid;
@@ -318,7 +318,8 @@ h2 { font-size: 1.125rem; font-weight: 750; letter-spacing: -.025em; }
 
 .metric-label { font-size: .875rem; color: var(--muted); font-weight: 670; }
 .metric-amount {
-  margin-top: 3px;
+  margin-top: auto;
+  padding-top: 3px;
   font-size: clamp(1.5rem, 2.5vw, 2.125rem);
   line-height: 1.2;
   font-weight: 780;
@@ -376,10 +377,11 @@ td:first-child, th:first-child { padding-left: 21px; }
 td:last-child, th:last-child { padding-right: 21px; }
 td { vertical-align: middle; }
 td.cell-main { font-weight: 700; }
-.cell-time, .cell-id, .cell-actions { white-space: nowrap; }
+.cell-time, .cell-id, .cell-actions, .cell-number { white-space: nowrap; }
 .cell-time, .cell-id { font-size: .8125rem; color: var(--muted); }
 .cell-id { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .cell-actions { text-align: right; }
+.cell-number { font-variant-numeric: tabular-nums; }
 .row-action { min-height: 34px; padding: 5px 10px; }
 .badge {
   display: inline-block;
@@ -477,7 +479,8 @@ td.cell-main { font-weight: 700; }
 
 @media (max-width: 1130px) {
   .metric-card { padding-inline: 15px; }
-  .metrics { gap: 12px; }
+  .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .metric-card[data-metric="soloFamiliesAnsweredLast7Days"] { grid-column: 1 / -1; }
 }
 
 @media (max-width: 900px) {

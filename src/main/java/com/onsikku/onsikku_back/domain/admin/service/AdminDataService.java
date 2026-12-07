@@ -24,6 +24,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,6 +36,7 @@ public class AdminDataService {
     public static final int PAGE_SIZE = 20;
     public static final int MAX_PAGE = Integer.MAX_VALUE / PAGE_SIZE;
     private static final int PREVIEW_LENGTH = 240;
+    private static final ZoneId SEOUL_ZONE = ZoneId.of("Asia/Seoul");
 
     private final AdminReadRepository adminReadRepository;
     private final MemberRepository memberRepository;
@@ -44,8 +47,10 @@ public class AdminDataService {
     private final CommentRepository commentRepository;
 
     public Overview overview() {
+        LocalDateTime now = LocalDateTime.now(SEOUL_ZONE);
         return new Overview(memberRepository.count(), familyRepository.count(),
-                questionRepository.count(), reportRepository.count());
+                questionRepository.count(), reportRepository.count(),
+                adminReadRepository.countSoloFamiliesAnsweredBetween(now.minusDays(7), now));
     }
 
     public Results<MemberItem> members(String query, int page) {
